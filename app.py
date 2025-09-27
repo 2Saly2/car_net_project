@@ -1,5 +1,5 @@
 from flask import Flask, render_template, redirect,url_for
-
+from models.models import Car, Customer, Sale
 from database.index import init_db
 
 # Import all blueprints
@@ -30,10 +30,23 @@ def root():
     return redirect(url_for('home'))
 
 # Home page
+
 @app.route('/home')
 def home():
-    return render_template('home.html')
+    total_cars = Car.query.count()
+    available_cars = Car.query.filter_by(available=True).count()
+    total_customers = Customer.query.count()
+    total_sales = Sale.query.count()
 
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+    sales_data = [5, 8, 4, 10, 7, 6]
+
+    return render_template('home.html', total_cars=total_cars,
+                           available_cars=available_cars,
+                           total_customers=total_customers,
+                           total_sales=total_sales,
+                           months=months,
+                           sales_data=sales_data)
 
 if __name__ == '__main__':
     app.run(debug=True)
