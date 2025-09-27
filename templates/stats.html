@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistics{% endblock %}
+
+{% block content %}
+<h2 class="text-2xl font-bold mb-4">Statistics</h2>
+<div class="bg-white p-6 rounded shadow">
+    {% block stats_content %}{% endblock %}
+</div>
+{% endblock %}

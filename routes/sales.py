@@ -1,16 +1,15 @@
-from flask import Blueprint, render_template, request, redirect, url_for
-from models.models import db, Sale, Car, Customer, Salesperson
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from database.index import db
+from models.models import Sale, Car, Customer, Salesperson
 from datetime import datetime
 
-sales_bp = Blueprint('sales', __name__, url_prefix='/sales')
+sales_bp = Blueprint('sales', __name__, template_folder='../templates')
 
-# List all sales
 @sales_bp.route('/')
 def list_sales():
     sales = Sale.query.all()
-    return render_template('sales/index.html', sales=sales)
+    return render_template('index.html', sales=sales)
 
-# Record new sale
 @sales_bp.route('/create', methods=['GET', 'POST'])
 def create_sale():
     cars = Car.query.filter_by(available=True).all()
@@ -32,10 +31,11 @@ def create_sale():
         )
         
         car = Car.query.get(car_id)
-        car.available = False  # Car is sold
+        car.available = False
         
         db.session.add(sale)
         db.session.commit()
+        flash("Sale recorded successfully!", "success")
         return redirect(url_for('sales.list_sales'))
     
-    return render_template('sales/create.html', cars=cars, customers=customers, salespeople=salespeople)
+    return render_template('create.html', cars=cars, customers=customers, salespeople=salespeople)

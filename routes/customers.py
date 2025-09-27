@@ -1,15 +1,14 @@
-from flask import Blueprint, render_template, request, redirect, url_for
-from models.models import db, Customer
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from database.index import db
+from models.models import Customer
 
-customers_bp = Blueprint('customers', __name__, url_prefix='/customers')
+customers_bp = Blueprint('customers', __name__, template_folder='../templates')
 
-# List all customers
 @customers_bp.route('/')
 def list_customers():
     customers = Customer.query.all()
-    return render_template('customers/index.html', customers=customers)
+    return render_template('index.html', customers=customers)
 
-# Create customer
 @customers_bp.route('/create', methods=['GET', 'POST'])
 def create_customer():
     if request.method == 'POST':
@@ -20,10 +19,10 @@ def create_customer():
         )
         db.session.add(customer)
         db.session.commit()
+        flash("Customer added successfully!", "success")
         return redirect(url_for('customers.list_customers'))
-    return render_template('customers/create.html')
+    return render_template('create.html')
 
-# Edit customer
 @customers_bp.route('/<int:customer_id>/edit', methods=['GET', 'POST'])
 def edit_customer(customer_id):
     customer = Customer.query.get_or_404(customer_id)
@@ -32,13 +31,14 @@ def edit_customer(customer_id):
         customer.email = request.form['email']
         customer.phone = request.form['phone']
         db.session.commit()
+        flash("Customer updated successfully!", "success")
         return redirect(url_for('customers.list_customers'))
-    return render_template('customers/edit.html', customer=customer)
+    return render_template('edit.html', customer=customer)
 
-# Delete customer
 @customers_bp.route('/<int:customer_id>/delete', methods=['POST'])
 def delete_customer(customer_id):
     customer = Customer.query.get_or_404(customer_id)
     db.session.delete(customer)
     db.session.commit()
+    flash("Customer deleted successfully!", "success")
     return redirect(url_for('customers.list_customers'))

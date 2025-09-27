@@ -1,15 +1,14 @@
-from flask import Blueprint, render_template, request, redirect, url_for
-from models.models import db, Car
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from database.index import db
+from models.models import Car
 
-cars_bp = Blueprint('cars', __name__, url_prefix='/cars')
+cars_bp = Blueprint('cars', __name__, template_folder='../templates')
 
-# List all cars
 @cars_bp.route('/')
 def list_cars():
     cars = Car.query.all()
-    return render_template('cars/index.html', cars=cars)
+    return render_template('index.html', cars=cars)
 
-# Create new car
 @cars_bp.route('/create', methods=['GET', 'POST'])
 def create_car():
     if request.method == 'POST':
@@ -21,10 +20,10 @@ def create_car():
         )
         db.session.add(car)
         db.session.commit()
+        flash("Car added successfully!", "success")
         return redirect(url_for('cars.list_cars'))
-    return render_template('cars/create.html')
+    return render_template('create.html')
 
-# Edit car
 @cars_bp.route('/<int:car_id>/edit', methods=['GET', 'POST'])
 def edit_car(car_id):
     car = Car.query.get_or_404(car_id)
@@ -35,13 +34,14 @@ def edit_car(car_id):
         car.price = float(request.form['price'])
         car.available = 'available' in request.form
         db.session.commit()
+        flash("Car updated successfully!", "success")
         return redirect(url_for('cars.list_cars'))
-    return render_template('cars/edit.html', car=car)
+    return render_template('edit.html', car=car)
 
-# Delete car
 @cars_bp.route('/<int:car_id>/delete', methods=['POST'])
 def delete_car(car_id):
     car = Car.query.get_or_404(car_id)
     db.session.delete(car)
     db.session.commit()
+    flash("Car deleted successfully!", "success")
     return redirect(url_for('cars.list_cars'))

@@ -29,7 +29,6 @@ class Sale(db.Model):
     sale_date = db.Column(db.DateTime, default=datetime.utcnow)
     sale_price = db.Column(db.Float, nullable=False)
 
-    # Relationships
     car = db.relationship('Car', backref=db.backref('sales', lazy=True))
     customer = db.relationship('Customer', backref=db.backref('sales', lazy=True))
     salesperson = db.relationship('Salesperson', backref=db.backref('sales', lazy=True))
