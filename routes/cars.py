@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for
-from models.your_model import db, Car
+from models.models import db, Car
 
 cars_bp = Blueprint('cars', __name__, url_prefix='/cars')
 
