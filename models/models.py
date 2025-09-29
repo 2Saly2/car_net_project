@@ -23,8 +23,9 @@ class Customer(db.Model):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), unique=True)
     phone = db.Column(db.String(20), nullable=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=True)
     user = db.relationship('User', backref=db.backref('customer', uselist=False))
+    
 
 class Salesperson(db.Model):
     id = db.Column(db.Integer, primary_key=True)
