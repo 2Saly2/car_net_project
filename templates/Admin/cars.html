@@ -1,0 +1,158 @@
+{% extends "Admin/base_admin.html" %}
+
+{% block title %}Manage Cars{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Manage Cars</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#createCarModal">
+            Add New Car
+        </button>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Make</th>
+                <th>Model</th>
+                <th>Year</th>
+                <th>Price</th>
+                <th>Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for car in cars %}
+            <tr>
+                <td>{{ car.id }}</td>
+                <td>
+                    {% if car.image %}
+                        <img src="{{ url_for('static', filename='images/cars/' + car.image) }}" alt="{{ car.make }} {{ car.model }}" width="100">
+                    {% else %}
+                        No Image
+                    {% endif %}
+                </td>
+                <td>{{ car.make }}</td>
+                <td>{{ car.model }}</td>
+                <td>{{ car.year }}</td>
+                <td>${{ "%.2f"|format(car.price) }}</td>
+                <td>
+                    {% if car.available %}
+                        <span class="badge bg-success">Yes</span>
+                    {% else %}
+                        <span class="badge bg-danger">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editCarModal-{{ car.id }}">Edit</button>
+                    <form action="{{ url_for('cars.delete_car', car_id=car.id) }}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this car?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Create Car Modal -->
+<div class="modal fade" id="createCarModal" tabindex="-1" aria-labelledby="createCarModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('cars.create_car') }}" method="post" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createCarModalLabel">Add New Car</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="make" class="form-label">Make</label>
+                        <input type="text" class="form-control" id="make" name="make" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="model" class="form-label">Model</label>
+                        <input type="text" class="form-control" id="model" name="model" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="year" class="form-label">Year</label>
+                        <input type="number" class="form-control" id="year" name="year" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price</label>
+                        <input type="text" class="form-control" id="price" name="price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Car Image</label>
+                        <input class="form-control" type="file" id="image" name="image">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Car</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Car Modals -->
+{% for car in cars %}
+<div class="modal fade" id="editCarModal-{{ car.id }}" tabindex="-1" aria-labelledby="editCarModalLabel-{{ car.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('cars.edit_car', car_id=car.id) }}" method="post" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editCarModalLabel-{{ car.id }}">Edit Car #{{ car.id }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="make-{{ car.id }}" class="form-label">Make</label>
+                        <input type="text" class="form-control" id="make-{{ car.id }}" name="make" value="{{ car.make }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="model-{{ car.id }}" class="form-label">Model</label>
+                        <input type="text" class="form-control" id="model-{{ car.id }}" name="model" value="{{ car.model }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="year-{{ car.id }}" class="form-label">Year</label>
+                        <input type="number" class="form-control" id="year-{{ car.id }}" name="year" value="{{ car.year }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="price-{{ car.id }}" class="form-label">Price</label>
+                        <input type="text" class="form-control" id="price-{{ car.id }}" name="price" value="{{ car.price }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="image-{{ car.id }}" class="form-label">Current Image</label>
+                        <div>
+                            {% if car.image %}
+                                <img src="{{ url_for('static', filename='images/cars/' + car.image) }}" alt="{{ car.make }} {{ car.model }}" width="150">
+                            {% else %}
+                                <p>No image uploaded.</p>
+                            {% endif %}
+                        </div>
+                        <label for="image-{{ car.id }}" class="form-label mt-2">Upload New Image</label>
+                        <input class="form-control" type="file" id="image-{{ car.id }}" name="image">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="available-{{ car.id }}" name="available" {% if car.available %}checked{% endif %}>
+                        <label class="form-check-label" for="available-{{ car.id }}">
+                            Available
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

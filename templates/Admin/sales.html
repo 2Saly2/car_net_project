@@ -1,0 +1,94 @@
+{% extends "Admin/base_admin.html" %}
+
+{% block title %}Manage Sales{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Manage Sales</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#createSaleModal">
+            Record New Sale
+        </button>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Car</th>
+                <th>Customer</th>
+                <th>Salesperson</th>
+                <th>Sale Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.id }}</td>
+                <td>{{ sale.sale_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ sale.car.make }} {{ sale.car.model }}</td>
+                <td>{{ sale.customer.name }}</td>
+                <td>{{ sale.salesperson.name }}</td>
+                <td>${{ "%.2f"|format(sale.sale_price) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Create Sale Modal -->
+<div class="modal fade" id="createSaleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('sales.create_sale') }}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Record New Sale</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="car_id" class="form-label">Car</label>
+                        <select class="form-select" id="car_id" name="car_id" required>
+                            <option selected disabled value="">Choose...</option>
+                            {% for car in cars %}
+                                {% if car.available %}
+                                    <option value="{{ car.id }}">{{ car.year }} {{ car.make }} {{ car.model }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="customer_id" class="form-label">Customer</label>
+                        <select class="form-select" id="customer_id" name="customer_id" required>
+                            <option selected disabled value="">Choose...</option>
+                            {% for customer in customers %}
+                                <option value="{{ customer.id }}">{{ customer.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="salesperson_id" class="form-label">Salesperson</label>
+                        <select class="form-select" id="salesperson_id" name="salesperson_id" required>
+                            <option selected disabled value="">Choose...</option>
+                            {% for sp in salespeople %}
+                                <option value="{{ sp.id }}">{{ sp.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sale_price" class="form-label">Sale Price</label>
+                        <input type="text" class="form-control" id="sale_price" name="sale_price" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Record Sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

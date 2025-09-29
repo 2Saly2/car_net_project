@@ -1,0 +1,94 @@
+{% extends "user/base_user.html" %}
+
+{% block title %}{{ car.make }} {{ car.model }} - Details{% endblock %}
+
+{% block content %}
+<div class="bg-gray-800 text-white min-h-screen">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            
+            <!-- Left Column: Image and Description -->
+            <div class="lg:col-span-2">
+                <!-- Car Image -->
+                <div class="bg-gray-900 rounded-lg shadow-2xl overflow-hidden mb-8">
+                    <img src="{{ url_for('static', filename='images/cars/' + car.image) if car.image else 'https://via.placeholder.com/800x500' }}" alt="{{ car.make }} {{ car.model }}" class="w-full h-auto object-cover">
+                </div>
+
+                <!-- Car Description -->
+                <div class="bg-gray-900 rounded-lg shadow-xl p-8">
+                    <h3 class="text-2xl font-bold text-white mb-4">Vehicle Description</h3>
+                    <div class="prose prose-invert max-w-none text-gray-300">
+                        <p>
+                            A fantastic example of the <strong>{{ car.make }} {{ car.model }}</strong> from {{ car.year }}. This vehicle is in excellent condition and has been well-maintained. It offers a smooth ride and comes with a variety of features that make it a great choice for anyone looking for quality and reliability.
+                        </p>
+                        <p>
+                            Whether you're commuting to work, taking a road trip, or just running errands around town, this car delivers performance and comfort. Don't miss the opportunity to own this beautiful vehicle.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Details & Purchase Info -->
+            <div class="lg:col-span-1">
+                <div class="sticky top-8 bg-gray-900 rounded-lg shadow-xl p-6">
+                    <h2 class="text-3xl font-extrabold text-white">{{ car.make }} {{ car.model }}</h2>
+                    <p class="text-xl text-gray-400 mt-1">{{ car.year }}</p>
+                    
+                    <div class="mt-6 border-t border-gray-700 pt-6">
+                        <dl class="space-y-4">
+                            <div class="flex justify-between text-lg">
+                                <dt class="text-gray-400">Make</dt>
+                                <dd class="font-semibold">{{ car.make }}</dd>
+                            </div>
+                            <div class="flex justify-between text-lg">
+                                <dt class="text-gray-400">Model</dt>
+                                <dd class="font-semibold">{{ car.model }}</dd>
+                            </div>
+                            <div class="flex justify-between text-lg">
+                                <dt class="text-gray-400">Year</dt>
+                                <dd class="font-semibold">{{ car.year }}</dd>
+                            </div>
+                            <div class="flex justify-between text-lg items-center">
+                                <dt class="text-gray-400">Status</dt>
+                                <dd>
+                                    {% if car.available %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500 text-white">
+                                            Available
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-500 text-white">
+                                            Sold
+                                        </span>
+                                    {% endif %}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <p class="text-lg text-gray-400">Price</p>
+                        <p class="text-5xl font-bold text-indigo-400">${{ "%.2f"|format(car.price) }}</p>
+                    </div>
+
+                    <div class="mt-8">
+                        {% if car.available %}
+                            <form action="{{ url_for('sales.buy_car', car_id=car.id) }}" method="POST">
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg text-lg transition-transform transform hover:scale-105">
+                                    Purchase Now
+                                </button>
+                            </form>
+                            <button class="mt-4 w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg text-lg">
+                                Schedule a Test Drive
+                            </button>
+                        {% else %}
+                             <button class="w-full bg-red-700 text-white font-bold py-3 px-4 rounded-lg text-lg cursor-not-allowed" disabled>
+                                Currently Unavailable
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
